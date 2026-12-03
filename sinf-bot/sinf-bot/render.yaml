@@ -9,5 +9,5 @@ services:
         sync: false
       - key: 8347930998
         sync: false
-      - key: https://github.com/amir253110/sinf-bot.git
-        sync: false
+  
+
