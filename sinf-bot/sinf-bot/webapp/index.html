@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Sinf yordamchisi</title>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--tx:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#888);
+--card:var(--tg-theme-secondary-bg-color,#f1f3f5);--btn:var(--tg-theme-button-color,#2481cc);--btnt:var(--tg-theme-button-text-color,#fff)}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:12px}
+nav{display:flex;gap:6px;margin-bottom:12px}nav button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:14px}
+nav button.on{background:var(--btn);color:var(--btnt)}
+.c{background:var(--card);border-radius:12px;padding:12px;margin-bottom:8px}.h{color:var(--hint);font-size:13px}
+.l{display:flex;gap:10px;align-items:center}.t{min-width:52px;font-weight:600}.r{margin-left:auto;color:var(--hint);font-size:14px}
+input,textarea,select{width:100%;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid var(--hint);background:var(--bg);color:var(--tx);font:inherit}
+.go{width:100%;padding:12px;border:0;border-radius:10px;background:var(--btn);color:var(--btnt);font:inherit}
+</style></head><body>
+<nav id="nav"></nav><div id="v">Yuklanmoqda…</div>
+<script>
+const tg=Telegram.WebApp;tg.ready();tg.expand();
+let D,tab="today";
+const api=(p,b)=>fetch(p,{method:b?"POST":"GET",headers:{"X-Init-Data":tg.initData,"Content-Type":"application/json"},body:b&&JSON.stringify(b)}).then(r=>{if(!r.ok)throw 0;return r.json()});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function day(k,t){const s=D.schedule[k];if(!s.lessons.length)return`<div class=c>${t} (${s.day}): dars yo'q 🎉</div>`;
+return`<div class=h>${t} · ${s.day}</div>`+s.lessons.map(l=>`<div class="c l"><span class=t>${esc(l.start)}</span>${esc(l.subject)}<span class=r>${esc(l.room)}</span></div>`).join("")+
+(k=="tomorrow"?`<div class=c>🎒 <b>Sumkaga soling:</b><br>${s.bag.map(esc).join("<br>")}</div>`:"")}
+function hw(){return`<select id=f onchange="render()"><option value="">Barcha fanlar</option>${D.subjects.map(s=>`<option ${s==F?"selected":""}>${esc(s)}</option>`).join("")}</select>`+
+(D.homework.filter(h=>!F||h.subject==F).map(h=>`<div class=c><b>${esc(h.subject)}</b><div>${esc(h.text)}</div><div class=h>${esc(h.created)}</div></div>`).join("")||"<div class=c>Vazifa yo'q</div>")}
+function adm(){return`<div class=c><b>Uy vazifasi qo'shish</b><br><br><input id=s placeholder="Fan"><textarea id=t rows=3 placeholder="Vazifa matni"></textarea><button class=go onclick="send('homework',{subject:s.value,text:t.value})">Qo'shish</button></div>
+<div class=c><b>E'lon yuborish</b><br><br><textarea id=a rows=3 placeholder="Hammaga yuboriladi"></textarea><button class=go onclick="send('announce',{text:a.value})">Yuborish</button></div>`}
+let F="";
+async function send(p,b){if(!Object.values(b).every(x=>x.trim()))return tg.showAlert("Maydonlarni to'ldiring");
+try{await api("/api/"+p,b);tg.showAlert("✅ Bajarildi");await load()}catch{tg.showAlert("Xatolik")}}
+function render(){const f=document.getElementById("f");if(f)F=f.value;
+const T=[["today","Bugun"],["tomorrow","Ertaga"],["hw","Vazifa"]];if(D.admin)T.push(["adm","Admin"]);
+nav.innerHTML=T.map(([k,n])=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${n}</button>`).join("");
+v.innerHTML=tab=="today"?day("today","Bugun"):tab=="tomorrow"?day("tomorrow","Ertaga"):tab=="hw"?hw():adm()}
+async function load(){try{D=await api("/api/data");render()}catch{v.textContent="Ilovani Telegram ichida oching."}}
+load();
+</script></body></html>
